@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1722" />
+  <title>BITÁCORA HOTEL - Mantenimiento y Control</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header con logo editable y foto de fondo del hotel -->
+    <header class="app-header">
+      <div class="header-top">
+        <button id="logoBtn" class="logo-circle" title="Toca para cambiar el logo del hotel">
+          <img id="logoImg" alt="Logo" style="display:none;" />
+          <span id="logoPlaceholder" class="logo-placeholder">+</span>
+        </button>
+        <input type="file" id="logoInput" accept="image/*" hidden />
+
+        <div class="header-title">
+          <h1>BITÁCORA HOTEL</h1>
+          <p class="subtitle">Mantenimiento y Control - Offline</p>
+        </div>
+
+        <button id="bannerBtn" class="banner-edit-btn" title="Cambiar foto del hotel">📷</button>
+        <input type="file" id="bannerInput" accept="image/*" hidden />
+      </div>
+
+      <div class="hero-banner" id="heroBanner">
+        <div class="hero-overlay">
+          <div class="shift-status">
+            <span id="shiftLabel">Turno: Matutino</span>
+            <span class="divider">|</span>
+            <span id="urgentCountLabel" class="urgent-text">0 pendientes urgentes</span>
+          </div>
+
+          <div class="voice-status-pill" id="voiceStatusPill">
+            <span class="mic-mini">🎙️</span>
+            <span id="voiceStatusText">Esperando: "empezar pendientes"</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros tipo píldora -->
+      <nav class="filter-bar" id="filterBar">
+        <button class="filter-pill active" data-filter="mar">
+          Lado Mar<br /><small>(101-610) (<span id="countMar">0</span>)</small>
+        </button>
+        <button class="filter-pill" data-filter="montana">
+          Lado Montaña<br /><small>(111-522) (<span id="countMontana">0</span>)</small>
+        </button>
+        <button class="filter-pill" data-filter="comunes">
+          Áreas Comunes<br /><small>(<span id="countComunes">0</span>)</small>
+        </button>
+        <button class="filter-pill pill-urgent" data-filter="urgentes">
+          Urgentes<br /><small>(<span id="countUrgentes">0</span>)</small>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Lista principal de tarjetas agrupadas por cuarto/área -->
+    <main class="task-feed" id="taskFeed"></main>
+
+    <!-- Zona de micrófono central manos libres -->
+    <section class="voice-dock">
+      <div class="mic-ring-outer" id="micRingOuter">
+        <div class="mic-ring-inner">
+          <button id="micMainBtn" class="mic-main-btn" aria-label="Activar o detener micrófono">
+            <svg viewBox="0 0 24 24" class="mic-svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" x2="12" y1="19" y2="22"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="voice-cta-label">
+        <span class="mic-dot"></span>
+        <strong id="micActionTitle">EMPEZAR PENDIENTES</strong>
+      </div>
+      <p class="voice-cta-sub" id="micActionSub">Di "ya listo" para guardar</p>
+      <p class="live-transcript" id="liveTranscript"></p>
+    </section>
+
+    <!-- Barra inferior de acciones -->
+    <footer class="bottom-bar">
+      <div class="bottom-actions">
+        <button id="summaryBtn" class="btn-summary">
+          <span>📋</span> RESUMEN DEL DÍA
+        </button>
+        <button id="whatsappBtn" class="btn-whatsapp">
+          <span>💬</span> ENVIAR WHATSAPP
+        </button>
+      </div>
+      <p class="footer-meta">Modo Offline • Sin manos activo • Termux opcional (8090)</p>
+    </footer>
+  </div>
+
+  <!-- Modal de Resumen del Día -->
+  <div class="modal-backdrop" id="summaryModal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Resumen del Día</h2>
+        <button id="closeSummaryBtn" class="icon-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="summaryText" readonly rows="12"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="aiSummaryBtn" class="btn-ai-opt">✨ Mejorar con IA (8090)</button>
+        <button id="copySummaryBtn" class="btn-summary">📋 Copiar</button>
+        <button id="shareSummaryWaBtn" class="btn-whatsapp">💬 WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para agregar/editar nota rápida manual -->
+  <div class="modal-backdrop" id="noteModal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="noteModalTitle">Nota rápida</h2>
+        <button id="closeNoteBtn" class="icon-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="manualNoteInput" rows="4" placeholder="Ej: Cuarto 202 fuga en lavabo urge"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="saveManualNoteBtn" class="btn-whatsapp">Guardar pendiente</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
